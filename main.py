@@ -24,12 +24,19 @@ MAX_CHARS = 16
 
 
 def is_valid(text):
-    """True when text passes the bounty gate: 1-16 chars, no whitespace."""
+    """True when text passes the bounty gate: 1-16 chars, no whitespace.
+
+    Control characters are rejected too: the gate only bars whitespace,
+    but a control character in the entry would be invisible noise the
+    judge never asked for, so the entry refuses it outright.
+    """
     if not isinstance(text, str):
         return False
     if not MIN_CHARS <= len(text) <= MAX_CHARS:
         return False
-    return not any(ch.isspace() for ch in text)
+    if any(ch.isspace() or ord(ch) < 32 or ord(ch) == 127 for ch in text):
+        return False
+    return True
 
 
 def entry_path():
